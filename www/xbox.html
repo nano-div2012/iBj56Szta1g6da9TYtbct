@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script src="./runtime-state.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XBOX Launcher</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./xbox.css">
+  <script type="importmap">
+    {"imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+    }}
+  </script>
+</head>
+<body>
+  <div class="xbox-backdrop" aria-hidden="true"></div>
+  <div class="xbox-shell">
+    <section class="splash" id="splash" aria-label="Press any button to begin">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAANCAMAAAAucZheAAAAwFBMVEW5EyLQFxrgk5W8GBzPWFzNUVXDMzjAHiPBJyzHPEDHPEDoen7cfoLsv8EAAAD+/Pz76Oj21dbzxsivAADtt7jhlZfUZmrnpae0AgXFNDnYdXjCKC3dhonOVFi4CA28FRmYAADFNDnFNzzOVVi8FhzTZ2vafoG6GxzAJSnCKi/JRUnMSk7BJyzLSEx/AAC9Gh68FhzLSEvQXWBVAAC/ICXEMzfHNTvRXmLXdHf73+C+ISa+JSrDHR3BHibCKi/ii47aoQ1oAAAAQHRSTlMYJe1ZoX5fluqd2P/I+gD/////FP767vomivNv9c1POwhyrO5L1PYNN4iWs1HUB2SQ8tgEi9D27tD/NWYRQtX61wfg5wAAAfpJREFUeNqFU4dy2zAMlWOnuwS4KWpY1rK8tx0nafL/fxVQTq/ttXflSQcQeHwEH8GITcdjN2X/GQH0/M9MxDpv05i852TS9aGicE6SlWQdTdfrgj22tg2gdVH8XCmlvBH8UIAhF1thJOsm8+yh1ZdhMs8ar82RpnffPtffASdsOc+ybJH0C2VpsnjwTsAnjDkPoBK2FxyBvN3N8jPRA4hdAEkTQqA3+WwpSwXwNQkEtQVBzkxQrnIP0DYeAT3ofcMBDMcqUyDoS8YWrNbId6kwJ1qvy+gXgdzTPqA+NnDJS9pIgx8GzjvOv6wUaEvljRUs3EYAFYKUSpN1r0GuQT2xDdEY2rACLnioE2/WckAE++kO1HigYMSWAlZZyLxu32/BhRxbYAACN6iQp77ZobCW7ApRG869BuvoCCM2FDDaWiIQplczYjIFm+cpBVpN6uHFg98e5tjmdIvyHviWjoQ6gDSYZcnxRHr3Spu4CwQeuE4VGOeOClPULwLSTXxVdajwHjAlXtuDWsArgjpfASsfKOwsEDR0XJ0ZuonpanFCcSQt0hfRNwebK05DVFUAVWEizMwIXeeZAF5FRMAmi/ipvrWVLJbGf0hebXre+zJEujiM2YBASf2YkJ90zMUTyVzpVy5owAaH33tbymlEXUr/nw/k8NcruPXyGzpHR/Aov6flAAAAAElFTkSuQmCC" alt="LARPBLOX" class="splash-logo">
+      <button class="begin-button" id="begin-button" type="button">Press Any Button To Begin</button>
+    </section>
+
+    <div class="launcher" id="launcher" hidden>
+      <header class="launcher-header">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAANCAMAAAAucZheAAAAwFBMVEW5EyLQFxrgk5W8GBzPWFzNUVXDMzjAHiPBJyzHPEDHPEDoen7cfoLsv8EAAAD+/Pz76Oj21dbzxsivAADtt7jhlZfUZmrnpae0AgXFNDnYdXjCKC3dhonOVFi4CA28FRmYAADFNDnFNzzOVVi8FhzTZ2vafoG6GxzAJSnCKi/JRUnMSk7BJyzLSEx/AAC9Gh68FhzLSEvQXWBVAAC/ICXEMzfHNTvRXmLXdHf73+C+ISa+JSrDHR3BHibCKi/ii47aoQ1oAAAAQHRSTlMYJe1ZoX5fluqd2P/I+gD/////FP767vomivNv9c1POwhyrO5L1PYNN4iWs1HUB2SQ8tgEi9D27tD/NWYRQtX61wfg5wAAAfpJREFUeNqFU4dy2zAMlWOnuwS4KWpY1rK8tx0nafL/fxVQTq/ttXflSQcQeHwEH8GITcdjN2X/GQH0/M9MxDpv05i852TS9aGicE6SlWQdTdfrgj22tg2gdVH8XCmlvBH8UIAhF1thJOsm8+yh1ZdhMs8ar82RpnffPtffASdsOc+ybJH0C2VpsnjwTsAnjDkPoBK2FxyBvN3N8jPRA4hdAEkTQqA3+WwpSwXwNQkEtQVBzkxQrnIP0DYeAT3ofcMBDMcqUyDoS8YWrNbId6kwJ1qvy+gXgdzTPqA+NnDJS9pIgx8GzjvOv6wUaEvljRUs3EYAFYKUSpN1r0GuQT2xDdEY2rACLnioE2/WckAE++kO1HigYMSWAlZZyLxu32/BhRxbYAACN6iQp77ZobCW7ApRG869BuvoCCM2FDDaWiIQplczYjIFm+cpBVpN6uHFg98e5tjmdIvyHviWjoQ6gDSYZcnxRHr3Spu4CwQeuE4VGOeOClPULwLSTXxVdajwHjAlXtuDWsArgjpfASsfKOwsEDR0XJ0ZuonpanFCcSQt0hfRNwebK05DVFUAVWEizMwIXeeZAF5FRMAmi/ipvrWVLJbGf0hebXre+zJEujiM2YBASf2YkJ90zMUTyVzpVy5owAaH33tbymlEXUr/nw/k8NcruPXyGzpHR/Aov6flAAAAAElFTkSuQmCC" alt="LARPBLOX" class="header-logo">
+        <nav class="launcher-nav" aria-label="XBOX menu">
+          <button class="nav-button active" type="button" data-page="home">Home</button>
+          <button class="nav-button" type="button" data-page="avatar">Avatar</button>
+          <button class="nav-button" type="button" data-page="games">Games</button>
+          <button class="nav-button" type="button" disabled aria-disabled="true">Friends</button>
+          <button class="nav-button" type="button" data-page="robux">Robux</button>
+        </nav>
+      </header>
+
+      <main class="launcher-stage">
+        <section class="launcher-page active" id="page-home" aria-label="Home">
+          <div class="home-columns">
+            <div class="home-profile-column">
+              <div class="section-label" id="home-player-name">Player</div>
+              <button class="profile-tile selectable" type="button" data-page="avatar" aria-label="Open Avatar">
+                <img id="xbox-home-character" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAwFBMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALOy8QAAAAQHRSTlMA+ksxcbHPkQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD1lO1wAAALVJREFUeNrtlcEOwzAIQ4sh8P9/vGRqVtT0MKi2aRI+cWheShLsbSuVSh8Wy1FDEgAle7GI4gQQ0ayNqIUB0gHY6+Zgb8t+Dhgt8B0Au0WSOcS+rbgrReYluZJrsEqlf82Eq/GNWALplcdZALB+3C1OI6m0eFgLpROW7aK+2k5NsDP5VBMajleQJ1joBI9o2zflFm5g5pkKbxioVLAMwhRSD9rmcs0GE54/oXJnqgCUt5RKX9EDzqAB1CxoqLUAAAAASUVORK5CYII=" alt="Your LARPBLOX character">
+              </button>
+            </div>
+            <div class="home-favorites-column">
+              <div class="section-label">Favorites</div>
+              <div id="xbox-favorites"></div>
+              <button class="more-button selectable" type="button" data-page="games" aria-label="More favorites">···</button>
+            </div>
+            <div class="home-featured-column">
+              <div class="section-label">Featured</div>
+              <div class="featured-grid" id="xbox-featured"></div>
+              <button class="more-button selectable" type="button" data-page="games" aria-label="More featured games">···</button>
+            </div>
+          </div>
+          <div class="corner-hint"><span class="xbox-key">Q</span> Quit</div>
+        </section>
+
+        <section class="launcher-page" id="page-avatar" aria-label="Avatar" hidden>
+          <div class="avatar-layout">
+            <div class="avatar-preview">
+              <div class="section-label" id="avatar-player-name">Player</div>
+              <div class="avatar-glow"><img id="xbox-avatar-character" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAwFBMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALOy8QAAAAQHRSTlMA+ksxcbHPkQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD1lO1wAAALVJREFUeNrtlcEOwzAIQ4sh8P9/vGRqVtT0MKi2aRI+cWheShLsbSuVSh8Wy1FDEgAle7GI4gQQ0ayNqIUB0gHY6+Zgb8t+Dhgt8B0Au0WSOcS+rbgrReYluZJrsEqlf82Eq/GNWALplcdZALB+3C1OI6m0eFgLpROW7aK+2k5NsDP5VBMajleQJ1joBI9o2zflFm5g5pkKbxioVLAMwhRSD9rmcs0GE54/oXJnqgCUt5RKX9EDzqAB1CxoqLUAAAAASUVORK5CYII=" alt="Your LARPBLOX character"></div>
+            </div>
+            <div class="avatar-catalog">
+              <div class="avatar-items" id="avatar-items">
+                <div class="avatar-collection-group">
+                  <div class="section-label">My Collection</div>
+                  <div class="avatar-row" id="avatar-collection" aria-label="My Collection"></div>
+                </div>
+                <div class="avatar-catalog-group">
+                  <div class="section-label avatar-catalog-label">Catalog</div>
+                  <div class="avatar-row" id="avatar-catalog" aria-label="Catalog"></div>
+                </div>
+              </div>
+              <div class="avatar-category-buttons" aria-label="Avatar categories">
+                <button class="avatar-category selectable" type="button" data-avatar-category="outfits" aria-pressed="false">Outfits</button>
+                <button class="avatar-category selectable" type="button" data-avatar-category="pants" aria-pressed="false">Pants</button>
+                <button class="avatar-category selectable" type="button" data-avatar-category="shirts" aria-pressed="false">Shirts</button>
+                <button class="avatar-category selectable" type="button" data-avatar-category="tshirts" aria-pressed="false">T-Shirts</button>
+                <button class="avatar-category selectable" type="button" data-avatar-category="hats" aria-pressed="false">Hats</button>
+                <button class="avatar-category selectable" type="button" data-avatar-category="faces" aria-pressed="false">Faces</button>
+                <button class="avatar-category selectable" type="button" data-avatar-category="body" aria-pressed="false">Body</button>
+              </div>
+              <div class="body-colors" id="xbox-body-colors" hidden></div>
+              <p class="avatar-status" id="xbox-avatar-status" role="status"></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="launcher-page" id="page-games" aria-label="Games" hidden>
+          <div class="games-columns">
+            <div class="games-group"><div class="section-label">Featured</div><div class="games-grid" data-group="featured"></div></div>
+            <div class="games-group"><div class="section-label">Popular</div><div class="games-grid" data-group="popular"></div></div>
+            <div class="games-group"><div class="section-label">Top Rated</div><div class="games-grid" data-group="rated"></div></div>
+          </div>
+          <button class="corner-hint corner-button selectable" type="button" id="games-search-button"><span class="xbox-key">Q</span> Search</button>
+        </section>
+
+        <section class="launcher-page" id="page-robux" aria-label="Robux" hidden>
+          <p class="robux-intro">Get Robux to buy great new looks for your Avatar, plus perks and abilities in games.</p>
+          <div class="robux-grid">
+            <button class="robux-card selectable" type="button" data-robux="400"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAjCAMAAAAT1/wYAAAAwFBMVEUiWySUn6lk0uRalp9PXmtd52FWr9ZNdZUdYVIWMpIwX5oTn1li1pec7Kc5jZ7Y4OApNRSp5dBalGIrZ8w3ld4eMVk33C5J5DlCWh0xjyunt8IvxWtLlDuH+n47wesOGCkYJjQLEhslOEkHDBczV2s6ZHYrRlYTJ0sWNhcnViY1aI8oSGghMTwnSSMaNTYCtldRpdEOG0gRKg8tZChHh68TKG44dpBId41Kl7Tw9PUIDSMsRRgaNU0gLDpOl8saRRmuSHdyAAAAQHRSTlP/////////////////////////////////////////////////////////////////////////////////////73leyQAABENJREFUeNp9lAlzqkgUhbtpEJRNSFyTNyAugAguKIig/P9/Nfc2YMyzZk5VYkFxPs5dGrK7Jwooue/uO5THtWm0ehe/z5+Bh133Tlyi7kEqceEK/nZe0vqfnvVTeKW0hN0dH3dJwv2aqiZwtZHFxJPFzSZi7M3dEVZthF0DUPaarmmmtlfgiha0omZBN7Qo6KtbBL0TOEBVLc2ytK89RBBNk4qFTE25YLSQ1+stKMsMUCaDOsQzAmQg+71ZaJquQw2eSREgygUtclawdQ5i0pckSZog9OScI5o2NF28dwk0zfpSXVaYhUkLkQGAASDPzzKTJjrIsgThirwmwytA2X/tvwABPRApNc3cpHOTmXPLPJ+vj4cBr9clybJ0zTgDMs/+BrjNFKEFu6TyKPTPNFkGTdQYBldTW5pgDTozrlfG2BvAcRVAqEriJh7Ofr3OGTtfmTSWdF2TbFLXISHf36HC2BUQ2fYJ4HMgjuO4hMAS8P0BQJbBg2w8Ab+ujWd1GMa7YDg8Kb1e73A9G5wQtYNoACi3C5DB668HDd8vTcazMDgFQXBCAAyidzhckZFhCs/D3SOdv6rAv95mBvoPDMqWJt92UBP0B8OSrAUBERjDAMCG2zsA+KMV2tH/OBx6LEzTMB6egjhN6ziOp3GgClzgH2xXEaZvAQsEKEq3co8HB5AQWkeAUgdxDC0IiNH6H43/BbBw3AoBgBgMBp+fnxCTzdIQFMchOYEQ0FRweJy3g3cAEpQoWg22g48PQAgCCVMOIEFIsIfBun3/WW4B9xawWPAaXN+vqigaAAAI/whqHeCb4zAI4jAu48Sw0N8BNi3BcRDAEQ4gRh3gU1DKOK7LOIQ1AkEPWROgJw86wKgFLDsCAEZ9JBiaJOH0YHjD4ARzSKdlYLwB/A4AQsDR9y/9fn/wYUh/dN0O2uYFQV2SaUh6vwDRXwCHAy4I6A/4Fku4gmVZkiQOQ0gQMsFqe/gCcFrArQMgYTMe/4EtJCmBTRhiKcAJiaIyofd4AVQvAKdpAQdcfGWCZyDETSrLBJYRcqSwVUSFAAjAs9T5OaAbAq/h4jhJTFy/gkUg06ELYyRTSKPYqm2cuwAV+JtT1EyBl3A8jrCEi9/IhS9B4B7dui6nhIiizcwe+OF7H0URpaIzotRbvuwBEngX+33/KYjpwjqTmW3busLO29ycw/sZ8+iIih51Fg2gi8AHeWm3HO28TvjgzEhq6ykcF0qpUvlUvFGR3pcQoQXcnoQLX+xOzWH3oYcpsS22YjSnvu+IVJyLMhVNsQHAIG9dFU7T0l8EP8EhENnK5/DhFuGOCIgl/GsS4CbcWkTXEMdFyvN75ybJZlXN5ZEnU8cbwT16d5Y7ukDAshUSls+T8aYNlF/5zka8MegeBqB0t3wFLG/Nz38hXNk/4i+EXXIXd5If/49eEYsfOcfGfnt9liz+V7/870jQv47UC7iPWASuAAAAAElFTkSuQmCC" alt="400 Robux for $4.99"></button>
+            <button class="robux-card selectable" type="button" data-robux="800"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAjCAMAAAAT1/wYAAAAwFBMVEWVn6UfVyVg2p5n19obnVogXlFRYmqf7dhZlJtQpMya5qweLRZXdIxNlWMvZJhh3WXK2tM7iKYbOGk1pyiyvMwuwnVBXSJN3Dk/yYNJrjSG7Hlbe8MYJjQIDBIkOEkQGSYMERoyVmsrRVcaNU05ZXYMRispVycXK0khMT0pSGlYts1Nl68UNjQgLDlHd4ut++opZSgzZ4wBtldXZnNGhJeM/NPN/Pjo6+w3dZBWprcVNxYaRBsqRhcuWYtx+bjt9PX2ghZTAAAAQHRSTlP/////////////////////////////////////////////////////////////////////////////////////73leyQAABINJREFUeNpllAt3ojoUhRMkgAi++pqZi1CJgFRQlFqtoP7/f3X3SbBjO3ut0lrZX/Y5OQlbloWAinJZluWyU6gUQ2KutPD99/Xam8+FoP+qr/FeEJSsTMwdZCZlUAZQiSd9pQGdfWH6I9dljvrUEZalep9p/y/TLMogtOolPcJlaFnxzb+AqpRDi8WNoBJogLkzXMMYGzuBOIcDC+ixpEec3+z1ImmatuXeD4IGmLZh28bTzgzCg8fG1rV2DvXVYwersy88z0qbhvN0TZ/uIyAD25njq2G4LmoI2PVg1de4vrKr5V3XZPfWJEEltEIBNEF3sewSoAb7yQziMbORwLIODmJc1wtlficlp1PbCmyEJtwDxO5p92TY1AN42aE+MDbG43GsvI6zgpyqObUD4YB3/Jkg0Lu4QwUhtS50DgdngWKcd3g/V58kJ00rnvorEI8/EwSBAMIURVAUanTmtbVYv9O6ZH0j9X3qQfr+uVq9H7dfALUPAARFkhT0i2ZHoHNHtTbM/be33lsPMhGAC5BWzkQR8m4jNCCKIu2nybnZaeXeTT5HAr/Xf+v3V8RAI3IAaFkCKBUyJPtW+ft9stuQBpgPD79fRvikClo5AGg7AdTygcTcwX08KjtltzcfG3u/36sEDy/uH9d18Sf8w+08p/QaEKkChNjCPZxMJmTv93u9/d62N5uN7Y4g/wEauQb5+9r/HSDFHIDtcTgcTmh9WvVyuexBeMExHD3wtmnT9rOHL53t+V8ACIKOznm7BcG295dLD/N9QYKX0Z/R74qfMIqpQwE8TwPKOwB1IZNSTvPzpIfSN+7FwHTv95uewSv+/FylSdM+p67t2o//UYK4ixBFLHp97RiZnE+Mi/1x/djsL6gADTQMk1fV83OaDqDUd92x69wA2RdAIzCRT4Zx2XwQYUMdNBzy87Qd8IQ3A542lemb3g0gNeD1tSMAMAJgrwiQbRgOLziGGIC0TaHTKWkWCpBrQPQFIEKRmMaICBvltw1RFIlA+xD+1MAvBqcm2WIXNSDrALPZrItABAAoA24phydJIkUKPwYZx7FaCFnE2Ki5KkFm5NeAme4CDpUmIL1hJjg+UuZViiJOJ9yJVSXOw+FZBYjJfweY6TKShJvkNVF9whNs7HBIN8FgcEqblFuVNQxpXPJYav/gC6AZAVY1TYHmU/ppJs/nqUT+ImjSlvtjVuWMreksM2ZFIWPh7A6gCUkijF+ovpAZ+fN8KpV44rs+S5lnPc5j6TgxC1kdYgi+A6gNnJYvMvLra0MBssxyUy4e55LVUjJrwGpWzhCBze4B1AaSOuDDnK4YuncUIHNcXzLmjesssFj9WHusHlv3AEUIOMf9RscrzyXdcdofABDEj5b0amaBblkIgce3BB0hUVccDhZ8YVcAJQrjAFWHMZMxnSNWRmjj63fAbTujKMumU5np/tGOQeg8C2tqP3WPWTOLduH1B0A3go7mFLaMdLs0o8BDklJND4R36ecfQDeVd0btBrT7l7L/nZ7bYbqTvh5uF81txeivO7p/+3+NHAQCKlOk8QAAAABJRU5ErkJggg==" alt="800 Robux for $9.99"></button>
+            <button class="robux-card selectable" type="button" data-robux="1,700"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAjCAMAAAAT1/wYAAAAwFBMVEVeoaCc59RTYWIabU4ZmVyap6dm0qAybI5YmGJw1cvV396e16kbXyszlygZK0do0VoZLxFLnC8vjZVVs8VR2TVEcSgrwXJzfoWF6neLoWquvsTC478YJzIMExkkOEYQGiUrRk8XNTIzV2oJVy0JDRE5ZHQNRysjMjsUOBUaRxYgLDcoVxrP+vMtZiqw+ugJZTHs9fUCtlYkShdId4UpWCZLaXWVpakcNUwwdi0cVRgmR2kqZxwvUVaPmJjO1tdLhpI1w+bEAAAAQHRSTlP/////////////////////////////////////////////////////////////////////////////////////73leyQAABKVJREFUeNptlYmSsjgUhUMgSAO2S2//zARJRFlFERFBWnz/t5qbBLepOVUiSs6XuyQBpSnXQTyNnrSQYqDf5at+f8W/8jGMozRFaWjsQUYIPyh8hOCbK4D0r++SiIEQyXEUKb9pGDylET4KO0M/P3jBfjBbYoSk8wh6JsgIFMDYm45p2uZepykp7DSN6LHvi55pdkGWcKktCyFUI0VYPxMUwNBMTTO/9xACtm1VAGzjY3GobVQgYhuNZVl/oQO+B3EPAWJA+71dmKbjyBxIrwpY2wzZR2TXNlDyrE1K63oACYQKQVUxHSKAHLRvBaCy/HbNUIFrmxRXUuQJyEJXiTiIGF4A+v57/21qUIN0gXsbsxqxY4HW14L0PSq03s5FCKIOCJEaHVQODwBVXYQS0IXd99rS7peHHh2uWmEjpBWFlsciAgdZDuh/AFQHhKFzyiO5dOq/14frFSmZb2+mXgrAP1ZWJhlCh9H6BpB9QGLRhCFXawf8R3I4DPY3pSbPu7ypuiSOAXAdCcJ5aIQC+L5/88OyG0n7Bzg1batBh5u8bdskads4ztEHPJsLxhkAYloBkBL+M9il/0O6N6CtZuZfXde0bZMlrQXYD2AAQNkBwPVAD6jYT/paN0ZzcGtyamBsN4VmWs14PJ7lrVvGmQV/f6DRaHkW0dNhLwQBmA2huTE3YepNUWy0IX5jtxt//vnjmI2btQ2B/9/QXPjvAArbMBTzj+aj+dwwTBF6AYiNZiLDdV2Y/nPiOE1SJp0jstK06zPAlyU86eflcgQKdFPkbmsO0oPdeOJMPpssc8sqT6Zx62yFNtoaAOkTAAjvp9PiDAh9Z8gW6kEYhuNP589kDNWH+jdlGefmVnuDELcmGwi+j3zvhlCAINgZBrgDUN7MoPZdVsZJPu6yZIe2my2UZrNFAHi/ATzvCQAhiLml/WvWdFVVZXE8javx52QyEQWC6sAHqSo8Ad7fT+ezALhAgMZgy2q6LEsSNymncVzl4xkATNFcqMJmez0NAM97IayDHSwMHY4QYxfI4Kskq0q3Ssosb3VDdtxCcAKs3x8AVQWo41kWITBMy3BFEnEpCpjlGWCm0MdYpBfKFA10kpvgHoECLJcie9eASgjF06kAZFVWwV0S88HP45if6BNgyIFZ1qwRxh0oCMIky2APx2WW4LyKplPKecw5F/6Y+kpPAErlugG7AoSUZ9C7eFomX731NcM/EY0u5FcgEMGrlFwW3hPA98PxxJrNYhro0g/jqryDKpS5Y12sL9IzesGMUM/DOCIpOTJyj0AKlr3bdXA0hRAE2FkYQgIUiuhYGFchYZQwr8be6sJWBJN0VS88CViB4IvmXVvCAhUIzsWL7bcKXRdCxg7JO5f80ssFXhneCl8wwZgc4R5JtwJ4wisPFy79giCuEeeVY2URRMAwrvFK5ABFgPvFHaCSuB9Pw7tVacEwvyDONEzhnlAWwQYiqbeKav8RweqpGy+ExeLELqRmcCEMkxr7BC8gFcjjEq3+C7ghTgJxO7w5p5gNsaW3/sN434PLA/AgCD8EcYK5udQtMyqeCbcaKS3PbbwRhpGv8h96Gf0vIL0B0+3A/I0AAAAASUVORK5CYII=" alt="1,700 Robux for $19.99"></button>
+            <button class="robux-card selectable" type="button" data-robux="4,500"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAjCAMAAAAT1/wYAAAAwFBMVEUgXCOirJnc4tgqY1tdbl2QlmocLBoYmFVKXDNn3JReoWGg3aJUjS9kl5ez2cYskihbeYfZ4KYeMUVe2maR42QyjIkswXJOyzIzc4SToCC2vcE12CVAPy6AfG3RyXcPFRkqNjYaJy8zRkoiLDCNl5JMWFJUZmprd3MTGSQKDhH29/Cut60oOUd2h4dJW2YzQzSXpadESkqUpJGGjIikqabS2MsDt1c4U1Z1hncXNjDFybNla2u6xbXR1bbm6dItVyipPp44AAAAQHRSTlP/////////////////////////////////////////////////////////////////////////////////////73leyQAABUFJREFUeNpdlomS4jgMhh3nTjibnumdvXASO27i3AeEHOT932plB3q6VlVAFcX/WdIvOSASRbquoyBag6hIVYQQt9tN13OIOI7hnbEbMwzGDJam8odRhIK7bV+vtn0P1pAU+CArAORKuwbnPOYGEEzTDJU+iNAd5Nfrz6sipCwEAqnyPEzDOA9vuhF/6Y3ajKnpcUIcIFSvDPSr67o/sXvVAVAmGgDSLsFlWiY400WCqRLD4bTOcy5uBUkjYposTFeAbe/c3c6FFIIgx1gLCAmxlodxkonukNA/sSHVvO/NbQZJRUR2SgJCVQW6XnfYd30Xaoh2GgCgdozxIUviLS4TTpMMxL1p1lrdK00UOaYJjWQrADLwfdfd/bQDnrQYh0EaGkaHaWJoAMjKhGaU1hoE7TmVn2U5zZphVAone3B1fdWDUfyZ4Dzj+UHf4SzRdgAod5jWUj5oWUaFEJS27aEcjkeTKcI3F8A9grWw6zKMk3LbJckk37CmTcMwC1qWoG44YA6xph3/NVQRcg4kAVyEIUpvt1DD+mFb1rWYhrmb5nkG9fwQWkkFbWh/oKXI8lGjsg8K8BkgCDk7RI5OvMsOGeQMydbTI3kcj8d5xgOc3pYZzXhTli3N86zmprcCguATQg1fGOp6fNhuoWTRDUIM3QNKwMfH7B/nQRYwclpCHjyPGzCGFStAxT1V+sNhW9c1lDt0MuYHTpLk4W888whuyHEqszE7xPHIuek4EoDuCOnoTddtXf/jx4+tZspGt63A3eD7QMDJ432DkEmzPmsggZiNHDaLGaahALoE2Lqt4ocNgKYVoobWT3PX4ccDkvAdAGS07yktOWMxH/Oqik3TKdYM7nC+PB3Oh/qbBo6fsAAbuofUY2wCQIMMIIUGTo/H+Ddg7eAblA8MaOA8TwOMjaglRSaA58n3EHLqGjLgWcZHeTXAKjC+As6rB2+ptIARrmbH7HkDTqx6AYC9B1+ptRrlgsMUVox7K+C8It5SPSbn86WSBNNoaDt0AwzRJDRzszn5x/4WMjicsYpBAVX1lYEirABGAstaBnBOaHXTyB0Stffuf+yR4528opDDl4asqkLYxpEa4ML5BUhTPTegWYtVTECYzRE6Bgyuex64iDa+e9LJK6ACxnhffAO8wSQxR3q6LD2UMfzD1ej1BnQQAB7cXO7WcCJ1caq5Z9yJ0KoHAgDSQo0D2m82GlQBKVAeg35Z4CUJPlw+vaMuFXV/F+Q3QBFsOMTTPbT5heok0XiTZVm8WJYl9w3Zno93/s73nCcjgo69XPgsHCeC++nk+r63gGChDyBw2M8CIctYHCgDuuG6JxvBDhErslT1Lxf27+9OAIu9P3m2Om6/qbuOp0FUAWCZ6s0GGR7yJl9Hd/I31QyLUEpeAPjcL5+B7e3RK/aooNqWgF3FgiajB8C0Q7WnC0Qss3FaQseq/Q24XM6fd2iBvd/v0bPmwjCUWyzGMVBqKgqhW6VBLI2dm7Ell7Y6rzZeVjOBcDr573tytwqZhM0qUkhEhinjLROkqTkeLYu3xjTyZsTVBa3HXy5PwsfHxy/Z4yJc/vLf342bfH44oTFlpWg7TsaxZeAKY9Q4swqSQE/9Mwd5P24WCUjR6SgBKuKQUlgEERakEqQqwME2is5E9uCpfxLOsvxFTckC4+SESs/KnWAwvk0Ut5BAMxaUsgsDFy7fAJcvwDqqi0xGPuDl34RsfZrD9xEUYJ2tr9Z/AzxzkIUoBLAcItXhuj/rPwcpP7/kEvB5/n+o+0UFKZ67d7+//n8EEvH91/8BDmQN5Wixs+MAAAAASUVORK5CYII=" alt="4,500 Robux for $49.99"></button>
+            <button class="robux-card selectable" type="button" data-robux="10,000"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAjCAMAAAAT1/wYAAAAwFBMVEUhWB7g4Kfb49iY4qhfm2EfnFOhqZVo2JFhbTKan2au78ojMRwRjTZaYV4uXE6m1GPf6iLT5mNCOiuCe2c1PENezXSkpxVfnSZqnYmkbiEsw3CkyCDHuZtUcoZcyz3CpGk0d4A7gogWGBomKSkzNjBTV1BMVi9IRzNTZjZHSUYbJCby9vNpZ1YHdiuXl44VGiEpJRp0dmo4RiyKh3EEt1dnaGaqqJNsd1ATOhMJZyxYdEQWJheoqKZWY1SVlXLU++im7h+DAAAAQHRSTlP/////////////////////////////////////////////////////////////////////////////////////73leyQAABVFJREFUeNptlguXojgQhUMIAUTw1a32dM/MLiRE5CEPAd/+/3+1N6gzs2f3dh893VpfblWqEkgYhh4hXvjQGSqjl4SYK0hmWm3V+r5/7d1MSpnUQkTRFiLhObf2eys/h7/llQ+JOQCO73ws+kWzWHRfhsGbW3O73TpXDYDdlpwRvt9/21uaIARelCi1CSEThGeZKstEaiMqhlStlXGjf1ogx71t29+ovT+GIad0eKkAEJeULtQlTTOvoHQBVqxUrRkxIY6qevk2EIhljezRyIaFMMwAqNOqoEKILG04XaSdQVW6uND4pc1mE29iofxGDh7Ifk+paZv2kMOFRm2atKmcK55mBe1S94tWVDVp/4rW8ZtYYYVAaIJ2YJq2PfpmnT3YB0C2aZvIIl106VfqGnTxJ+B02mycTRzXkUx0DhHJ9/beNlGD3IsSShOZFheadUWRdpR+pQalPq066qjH+o6zcU6OzoG7N7epI7J97YIXCZqmVKJuHMUo8Ifxpf8TF2l6G5Z3ntrEtZAGNDM6EnoDAfGRSKT0ZcJcxjrKufGUW/rZMwGnP/V9DyO16BE+m7icYOMJtNV9F4DQZtdewQF9xRvcK+cq/mWhP21OSGFhuO7EdRR59N7uGe9XVSWVp/ifhHnpoYMeJdQJnDTgBgDiywGAhorEWyB9v1o0WZVljfGnlFcqUesmQuxpKKISbAJCEwuyPXrH45G8BYHlszVjRdF1t84wOtRgtloaVBehLD2hW3jYCG1AlQeyWpm8qwAgFgmswNJizFrzzuhuhtEA8JM4AFDDmevJepoYeqkuUbdNx7uCbMnW84Ig+Ovv9RoG4ACj1rj85mJpAIzZZOKyK1oPetYSu3g+ENJz2CW7cLfbChD879/XTcO5ntYeBbr1jI2ZbU60THa6SvlrJIWHeOI2TVE8AK8Sai1uTdP3zF0uTd3jtm2ak8/PiWm+sz7LHoMtPL312QLrARDudBO86T3MfJkx5ronhuAZNLqPbOvdNo3ZdMKOsmqaSkPmGrBisNAMgMFCAgdZMic/2ComY4zXnRrT6cTKSW7BxWpFgtP1ykzGMlmTAbBiQwqDhcFB2zP9CfHqYz62R9RknyuS5/nYAoa9IxdkglQI+TFZEXIgPQDhC/D2luA77wNBEBCscU6Wn0hGmxnqoTNBNfQqY8QfDnHbvACoQsZHOJqYticVycfa+2Q6M/B7v98fhJE5mS7JUELEe8qvHinsosRFvoi3cgDkVUg2Hls460yaohJTwxzpgwvlNC2vfsTD6FxlGhAFzLzT2VCxPGdMXq+yKJj1DRGje5reYWI6M0GzsQDBAJHDWXcSxjTRADZ8y/ycLnXB3gFoi0ol3Nq/w8U9veNz4A06YhbnfXgmhHN5xstGKA0IbL3bqNiSoNY2k7JxfSmzyhojD9gepaiiMVsaAefVRUSHGyf4YcwcADsMUo6JzJfLJbPIkeDq+vjIrqotUIhxnltmSumIug5fmzK8tFHUybCoOCFmEmkH9RB/xH3xMWyivvs+Pvy26FoQckBsOFhzZhS8qCgA1aWl7YJXNAmHXUDfHHVZHQfhtT7YpPr42WVJUnErH0yM1uRU8TZq24vEnvtZ0YatvLw9AOHZO2h5nsDJhp7EPvg847zgVKdhWcf1+niVHHdJwnFpYrJRijK5hE+AvtefDYXPBsA1kQaVDe0rNrbQRUHFL+22vcBAUSV4C+WlSH4DHno8FCidgxanXSMiiXOK40h5PjI8nx3C8hxtw/8HgPBC4PqC5kkyj/4t/fgwhJAthnm7DR+H8xOA0w8MSPxW9F/pB5TtPxI/+uUrl7qhAAAAAElFTkSuQmCC" alt="10,000 Robux for $99.99"></button>
+            <button class="robux-card selectable" type="button" data-robux="22,500"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAjCAMAAAAT1/wYAAAAwFBMVEUXXSva2aVolGSqmlyjqZfa5tFYYVUZIxel0aYbm1NfYSxGPChi0JDGq2YrYE1qooyy4cjV3WSEcE+ToyIfhTXHuJ5XiDCYcDuj3Gxcx2sswXI4ooQ7PkB+0j614zcWGRdrZk40NixORzEnKihUV0yLiGwaJiIpJhr39/NWVTkVJBrq6ed0d2yThlSTlY+ytq2sp5HW18wvRTKJd1Gyp3F2dlLGqW2sl23MyLDo5tQYNicDtlhpVzVVZlCRlW/JuItiMROZAAAAQHRSTlP/////////////////////////////////////////////////////////////////////////////////////73leyQAABcNJREFUeNplVoeWozoWVDZgbHcOM/seEkgEk40x4Lbh//9qr+gJe87WaYtOVaobdAUKguCK0DX4xhGQfCOKIqW24TfsM7vdZNf1Qt5ut22iVKLCrVIoOCL368tFx+AvNoBVZAtE7+atD3h6T+UwlOXTLdwk8JVstipBR6B/ff34ckEhCSO7qMDSQy1gYylvHiwgA/s/yW5Y2ODBT2GmwF+yVQh9+b7/g/tfKFA8z3UEiwQB1aZ5EzZpbjy7WHoHoHgsb2HXezLLMpVEIXLdB//hwQcLQVQoXkfFlo/WQM7ErUuH11am9JVbcmcGU16W8tyVnZSdyWya0JfLueM7/hpDwBuIgTNIUZjnkxnSbshZ2g/5eRk6SvFQUlouc9fLTPZSRWp14Di+//DDClS52iRVLmz2jWmnJi2bHJYhvVx2w4IxLgFzR8+0N1KKTK85+PKdNQcJS02oqrTSujK96Thwl3EaII6c7i67BS+YlrszpfR8PvdSSggCxb+rEAc6z/O2gCV/mjhkLh2XKU0X+pqmr3S3o2Dg0XLh05znXnpSQA6C66rgXpNICaG1FkVhTN02ddvylk/4cnkf6Dt9pDuMd5d1dxnKuSggDdo2UhAgQGz7Tp2EvovCVCznY9tO4GXC+PIOLEvd7ZbVQAedCT1hoe/oV/NZvqUXpGKsfrB7c8dxeDotdADnj/iy210uF3BCvVsWhoWUPaRBo/UAxHGkTnu7+6Gy7JbnaUvePO8jPT/Z2AGXFRSqILOtCqUABXk6oRitUHvXFeRwODBejwCwTpDnLcO7Ae448YnuHs+X82AFrAOhJTEyPCHk7hHau8B3f/78eXAd3sjb+zg+v+1dzytXPniYJvr8TEHgDF0oshAaWRoQgBCuV3Td7/c/DwfiEog6b/usW8bSQy9eeAP+mZ7xCDHs6GV3GboSeFkotpnuSc8M5CCOr2q/F4cKIUKntG1YM7YTJsRhdzNi5pkGg8LyulzAQVeWDp4lHNR+lhlhaLMKnPbCCEJCiaemqZtxmrDzgfGnw/HQNQv04AC1fH+C3aGTZwJZzEqiEbp/C1xP6C6UhiPaTC0bG8bBsnPwP//5wI6zW6D4wwVEnqCF5JlmG6jCmkJPgMBxFdgLLbRhzDYfmzEovEFI5NNFhDvtK12gMTgb2bk3mPaSzCWUMdR6FYitg6Ioqtk4ZuR4NGcw4KI38UZe0Ash6cTaqW3H17ZtqGegGSikIWNGZ2sSQcAegcLMBWPFiLkZMHYR8rI3Aj3ikcmwtq3rqqlrZpnQQhrOwd2EfxysnS2NJM5MMB+nlBNCZsYoIQwEbzMfWVWwqmLG9JmCiUh0qGFWg4BNggZFACnupjEU106epvw3UnbrZ9i/kHBOgU89lYWnvrd8EIjRSSnLDkN9h20NOTtM3Cs4Dr/Asp46bcsKCFPIQkK1vHVUZyqAifTpf/z78YmUKJxPxrkvMgJT8nQ63Y2zauSQd0wODh6ru6hroVUSNnUR6qZRG5gFLnkm7gvynh3++Ij9F6To4+NjZk/3/U5YXhWzrHKCqMNawgpdCxUUDB6N3LIkQHCVbeBycvAHT/nHMyT97nCOxUzIw4NDTrVMsk3SHIhD9jWpw4BpFVR6wySLNmy7QVd08hDyHTiHUPln6B7h+4TY9vGdB5bouoJLkBE01+IBxoXgUsWi0rUGG1xsUHy0NyF6WafCyzNYsKVHZEMwye53FSRNFYU1DAeIh1yFYDqC+avBhBaVAoHgmMCVvPJd8gJu3PVbdLw7rMxOQs1su2UEfJ7qvYoEi2CNIwYyisFAjf9eyJbood/YJAouX1XVtdxWNevvrBZXwZgImPhPZQ1Ula1CfPz1YrDyQeAYfQtcA7ghA5j10LN2YCN0Qtc4imGnv+8B1oF9p1hFrgg0Nsdj9K0QR4kd1vYCXVdLX7EJ/hcIfmP/DBKxpQfH738GPmwLn+gPTiiO/1/iv0l9+2UPTm66AAAAAElFTkSuQmCC" alt="22,500 Robux for $199.99"></button>
+          </div>
+          <div class="robux-balance">My Balance: <span class="green-robux">R$</span> <span id="launcher-balance">0</span></div>
+        </section>
+
+        <section class="launcher-page preview-page" id="page-preview" aria-label="Game preview" hidden>
+          <button class="preview-back selectable" type="button" id="preview-back"><span class="back-circle">←</span> Home</button>
+          <h1 id="xbox-preview-title">Baseplate</h1>
+          <div class="preview-content">
+            <img class="preview-art" id="xbox-preview-art" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDACAWGBwYFCAcGhwkIiAmMFA0MCwsMGJGSjpQdGZ6eHJmcG6AkLicgIiuim5woNqirr7EztDOfJri8uDI8LjKzsb/2wBDASIkJDAqMF40NF7GhHCExsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsb/wAARCABAAEADASIAAhEBAxEB/8QAGQABAQEBAQEAAAAAAAAAAAAAAAECAwQF/8QAJxAAAgACCgMAAwAAAAAAAAAAAAEDEQISExQhMUFScaFRU2GB4fD/xAAYAQEBAQEBAAAAAAAAAAAAAAAAAQMCBP/EABYRAQEBAAAAAAAAAAAAAAAAAAASEf/aAAwDAQACEQMRAD8A9SS1I14OiS1I6JvrzMSEjUhIqMpFa8GtA8SKzItFtYoshkEdKoqmbeF7ELxB9nRxTSVqiqZvMHf0y3iBv6YohapJEvEDf0LeDvQolZEkLaDvRLWD7EKSXzwAZtwAAAAAAAADFfSpTxo9gQDr6OGn9Af0hlyOM+BJ0dHMB8X5CxfAyWanyMFR/UwP/9k=" alt="Baseplate game art">
+            <div class="preview-rating"><h2>Rating and Description</h2><div class="rating-line"><span class="thumb-up">♧</span><span class="rating-bars"><i></i><i></i><i></i><i></i><i></i></span><span class="thumb-down">♧</span></div><div class="rating-numbers"><span id="xbox-preview-likes">0</span><span>0</span></div><p id="xbox-preview-description"></p><span id="xbox-favorite-feedback" class="sr-only" role="status"></span></div>
+            <div class="preview-details"><h2>More Details</h2><dl><dt>Published</dt><dd id="xbox-preview-date">—</dd><dt>Visits</dt><dd id="xbox-preview-visits">0</dd><dt>Created By</dt><dd id="xbox-preview-creator">LARPBLOX</dd></dl></div>
+          </div>
+          <div class="preview-actions"><a class="join-button selectable" id="xbox-preview-join" href="./game.html">Join</a><button class="favorite-inline selectable" type="button" id="favorite-button" disabled aria-label="Add to favorites" aria-pressed="false" title="Sign in to favorite games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.2 2 9.3l6.9-1z"/></svg><span id="xbox-preview-favorite-count">…</span></button></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <dialog class="quit-dialog" id="quit-dialog" aria-labelledby="quit-dialog-title">
+    <div class="quit-panel">
+      <p id="quit-dialog-title">Are you sure you want to go back to the actual home page?</p>
+      <div class="quit-actions">
+        <button class="quit-sure" id="quit-sure" type="button">Sure</button>
+        <button class="quit-no" id="quit-no" type="button">No</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="launcher-notice" id="launcher-notice"><p id="launcher-notice-text"></p><button type="button" id="launcher-notice-close">OK</button></dialog>
+  <audio id="xbox-music" src="./Main Menu.mp3" loop preload="auto"></audio>
+  <script type="application/x-project-module" data-src="./xbox.js"></script>
+  <script type="module" src="./page-start.js"></script>
+</body>
+</html>

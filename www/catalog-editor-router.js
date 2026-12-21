@@ -1,0 +1,1 @@
+var gearId=new URLSearchParams(location.search).get("item");if(gearId==="cheezburger"){const{startGearEditor}=await import("./c-4V573U6P.js");await startGearEditor()}else{await import("./c-KKLX4LDO.js")}

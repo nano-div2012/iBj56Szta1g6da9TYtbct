@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script src="./runtime-state.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="game-title" content="Baseplate">
+  <title>Baseplate</title>
+  <script src="./game-frame.js"></script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?hud=era-2020-beta-1">
+  <link rel="stylesheet" href="gamepad-keyboard.css">
+  <link rel="stylesheet" href="control-pc-together.css">
+  <link rel="stylesheet" href="studio-gui.css">
+  <link rel="stylesheet" href="user-ads.css">
+  <link rel="stylesheet" href="badges.css">
+  <link rel="stylesheet" href="game-admin.css">
+  <link rel="stylesheet" href="boombox.css">
+  <link rel="stylesheet" href="disaster-survival.css">
+  <link rel="stylesheet" href="horrific-housing.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.min.js",
+        "three/addons/": "./vendor/three/examples/jsm/",
+        "https://esm.sh/three-csg-ts@3.1.13?external=three": "./vendor/three-csg-ts.mjs",
+        "cannon-es": "./vendor/cannon-es.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="game" aria-label="3D game">
+    <div class="game-ad-cube" data-user-ad-slot="box" aria-label="Sponsored game"></div>
+    <div class="game-ad-banner" data-user-ad-slot="horizontal" aria-label="Advertisement"></div>
+    <div id="game-gui-layer" class="lb-gui-layer"></div>
+    <div id="status" role="status">Loading character…</div>
+    <div id="session-replaced" class="session-replaced" role="alert" hidden>Same account launched from different session.</div>
+    <div id="update-freeze" class="update-freeze" hidden>
+      <div class="update-banner" role="alert">LarpBlox just got a new update. Please go to the latest version.</div>
+    </div>
+    <div id="connection-status" class="connection-status" role="status" hidden><span id="connection-status-text"></span><a id="connection-servers-link" href="./preview.html" hidden>Servers</a></div>
+    <div id="bubble-stack" class="bubble-stack" aria-hidden="true" hidden>
+      <div id="bubble-messages" class="bubble-messages"></div>
+      <div class="bubble-distant">...</div>
+    </div>
+
+    <header class="topbar" aria-label="Game bar">
+      <div class="topbar-actions">
+        <button id="menu-button" class="topbar-button" type="button" aria-label="Game menu" aria-expanded="false" title="Game menu">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAyCAMAAADbXS0mAAAAwFBMVEUAAAD+/v4AAAAAAAAAAACfn5/j4+MAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACfCfEVAAAAQHRSTlMG/i9MY3VSAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADszSPAAAAE5JREFUeNrtlLENwCAQxJ57YP+RAw1Jy4kiQnZvl474Bb1Y9BUoJscCcgM6Fmie31ZAmVk3GYoU38I2rz8LDgHAkTgSRwKOxJE40rVHegCPeAoJzKqMtAAAAABJRU5ErkJggg==" alt="">
+        </button>
+        <button id="chat-button" class="topbar-button" type="button" aria-label="Chat" aria-controls="chat-panel" aria-expanded="false" title="Chat">
+          <img id="chat-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA1CAMAAAAjxtjyAAAAwFBMVEUAAAD+/v4AAAAAAAD19fX29vYXFxerq6vl5eXn5+cDAwNHR0d6enpUVFRfX19paWl5eXmgoKDJycnX19fj4+Pv7+/w8PA3NzecnJzh4eE8PDxJSUlTU1Nvb2+Dg4OcnJyfn5/GxsbNzc3n5+cAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgktFvAAAAQHRSTlMH/i9PrtEUi2vTYWl1MHRVEyO1tlLmeWR3sl5CUHUhTZUxbJcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhyslbgAAATNJREFUeNrd1ll3gjAQBeBwQ7BRu4lt7WqX//8f2yQgtNyRTPrQZR7wHuXj6MkkozE/UttKVdsDrJT1bQgtxBgubVYtJ9BmFoHIKAaB+XX7kBOY44Kcwrxe+TXw4rquT7p3eebw0oVUN0bOHNapo+KzhUxh07WiM3IGW8fT0Q00g0P0u6TFsGNuP2dwuEg3nIebeabQJHm1Dt0nZAlae7bqul3IfDnivum6XchSy4VfOuwEkv/+7iiCpUcHnw8vbvZApsf8k6uKYONmRsBO+PCNux2GY5bOh9fw6qdDZdxQZD5gHx9/c8SlVvw6H+6jW5OZcnw+WB+uCwsg9x9BWuRNvNh8Nl4er3MDvNO5A3y0OtfDZ+UX7eFG7RL0emfgY8eoncFD264KXDxGgQJoUMb+Xb0DcTsMyNm8o28AAAAASUVORK5CYII=" alt="">
+        </button>
+        <button id="backpack-button" class="topbar-button" type="button" aria-label="Backpack" aria-controls="backpack-panel" aria-expanded="false" title="Backpack">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAA4CAMAAACxHeq+AAAAwFBMVEUAAAD+/v4AAAAAAADp6ekAAACGhobr6+v39/cXFxdLS0ukpKTMzMzHx8fc3NzW1tbl5eUeHh4sLCwmJiYhISE0NDQ8PDxHR0dXV1dtbW12dnacnJyenp6kpKS5ubm+vr62trbJycnNzc3X19fQ0NDt7e3y8vJ/f38AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACDaDdCAAAAQHRSTlMH/TBPr2OJlM5kFy9Lt1Vj2BEdUG1Fa4I1gXd3g34zWq5smoW956KFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhSBXnwAAAV1JREFUeNrt1NmWgyAMBmATxLrW7vu+vv8bDlCtIAGmFzNnLua/UvwOtSQxin4xw0cKkD6G36AHIV9JDyFbgpbSbwswUnixeodRslgkI/UmPnuUomIqlbw+enAs92VN5N6x26LcLGEMRRhL5B3SMq9jIBLXOVEKcKZfnvEAPBmMDey1Quu2VkvVOuOcaeE8W6sThLqzE7XwZGTUocDkjc/akfXT6LNRi5uy1slLfdOro2qxYUgWQOiNXh2Fp+goFuLUwi4rtYXnbjy38MWNLxaGlQuvwMaxr8n7GK60vQKFISY6N2+bvI9Fd5XGPBdl14029sTAy7uL3ZcW5rMTbU8zbmHRuRllM/GAwmpRGxWur5tY9GL7sI2+3us6bH6hmxF93cJ7gN17XMTFDmDvxMiMcXnd01hthr0JRLL5MfC9/Mdu/MlH5qNJ+Rm8Ddstat0VSvf/w9rs3FCiP5QvXFQN8gruUjIAAAAASUVORK5CYII=" alt="">
+        </button>
+        <button id="record-indicator-button" class="topbar-button record-indicator-button" type="button" aria-label="Stop recording video" title="Stop recording" hidden>
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAMAAACfWMssAAAAwFBMVEUAAAD8Q0cAAAAAAADPNjroPEGSJimqLC/RNzrtP0M2CQlQDQ1UFhZ0Hx9uHB51HiCRJiadKiyyLjK8MDS/Mja6MTTJNTXXOTv5QkYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2J3okAAAAQHRSTlME/i1IjHOVqkvrHBN7Wn11SHN+SXWcNGLeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAycd3egAAAR1JREFUeNrl1tkSgjAMBVB6wyK4IKjo/3+pjKBCm8ItPKjjfXKcHB2WJI2ij2Rj3vHVDEo22pcMNKsh2s/SBfBBoC9pi2FDYAr21Ibo4r+DfYENJ81IO5B7ci5kn/mvQgA8HBarrknaNKqc+N1tcutey1uyXdpngy6azdWMcmXdyVg5ca4wTgoKxi6MKWiUMO6owSMBzxo8L7tE6iKhw/l3GbUGawLuNbgHN1ScMG2Hi+suTLs+JqcVoSBK25Xk0JV07FIBOVXkkL9ZfhB+WotkPc0zkZBJ1m6lXZpl6U5C3GOSyWtjYrIDPUtNYdYq94zemX8hW9wp/os1twouPTwEHcnWwyoMVrDPd9QhcFj0bAbqEDiq8fdCWM135g44iQdtVvF8wAAAAABJRU5ErkJggg==" alt="">
+        </button>
+      </div>
+      <div class="player-hud" id="hud-stats">
+        <div class="player-hud-main">
+          <span id="hud-username">Guest</span>
+          <div class="health-track" aria-label="Health: 100 percent"><div class="health-fill"></div></div>
+        </div>
+      </div>
+    </header>
+    <div id="session-failed" class="session-failed" role="alert" hidden>Session failed: Only available with one session.</div>
+
+    <div id="damage-overlay" class="damage-overlay" aria-hidden="true"></div>
+    <img id="shift-lock-cursor" class="shift-lock-cursor" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAwFBMVEUAAAAAAAD9/f0AAAAAAADX19dISEgpKSlZWVmpqanIyMi3t7fq6uo6OjqEhIRlZWXi4uIdHR12dnaRkZEYGBiYmJgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACHJ9BvAAAAQHRSTlMAdstRL7mKg46msqzBhpqRvoCWnn+hAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/FXGtwAAAS1JREFUeNqdU8l2xCAMG9lmzZ5p//9Xa5MmhSxzKJc8jJBkR7xe9RIGWF7PC2V9AnjnwiNA6RGJgn744XhKjiineAfR8zftqx8vCMD3ZLfH0VhInaC9P2k1fW1dhE43vuZgeOUdlJdFWNVsGyCVQE/9coxIgEFV/kTY/A0tpfa7HhVA9VvbQKb5oDCHC5pfIGbD41cQSQUvfff01iOxCXh3VjAXmbLXxooBUrCcAUnL8wH4vgK6A2AS3bPEZnI+x8SIx2LSNtHmJC1BScaBnlUDLYGrWmesRLF2AYw2J6nxKrIXuESv5hQEjctkSWP723bfoXbFGBSR4xaYyZVIcet6yTaw3HWWOOO/DAbR7aHN/ibWNrCw6nzTugC4e3/M+8N5fp7N/P71eM3ISf4HO+oHyvEotcUAAAAASUVORK5CYII=" alt="" aria-hidden="true" hidden>
+    <div id="gamepad-crosshair" class="gamepad-crosshair" aria-hidden="true" hidden></div>
+    <button id="shift-lock-toggle" class="shift-lock-toggle" type="button" aria-label="Enable shift lock" aria-pressed="false">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB8AAAAfCAMAAAAocOYLAAAAwFBMVEUAAAD+/v4AAAAAAADY2Njr6+vo6Oinp6cqKird3d3Y2Njz8/PMzMzl5eWYmJjJyck3NzeXl5e7u7u+vr4AAABTU1NycnKLi4uEhISkpKSzs7PHx8fc3NzX19fg4OD4+PgVFRVRUVGqqqqurq7w8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA3mJNxAAAAQHRSTlMG/ChMx7HRk1NSb7i2c5d4UhtOrGElJhZ6YpHAk7KTzQxiGDmHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANPazjAAAAUZJREFUeNqVU1l2hCAQpBoEddTZ9y3b/c+YppBRJ5P3kvoQ6GrprTDmz9i3d0Tc2/0LdjnDgNnymW6j2XVnnDsXt+2EfSvU1FlrD+uDfjs9FWNeaWdFjJH0sW7iUANrKyN/sWugzqcd/467j6qtlslBb9gNtye6YvJVcnhE2AKB9ArwjQc+6RCALfk5kGJ7NJp80/8nwLw3u8QDC83/HUi8g+/NIS6T/kVDSI56z3VFtxFiNtcUV3lcuGxswobEBQ++OXLRDhKWxLF58LE8yVXkbSyQvGeeP3ity9NyYjo/eeDEY8lGyCR/YdvK3AgwzIB4MXLbzIKjEDtAOLRFjqeZ3qiNDGNueWg5wkRPFNRIMFEN1Ev1VSU9qWImegocS12gqDmoMNGbepRulL8r5fkBiC1DKtGH0sqLFyS5QpHfnmBf3D/wDROcCQhuKDlKAAAAAElFTkSuQmCC" alt="">
+    </button>
+    <div id="tool-hotbar" class="tool-hotbar" role="toolbar" aria-label="Tool hotbar" hidden></div>
+
+    <div id="mobile-controls" class="mobile-controls" aria-label="Touch controls">
+      <div id="mobile-joystick" class="mobile-joystick" role="button" aria-label="Move" tabindex="0">
+        <div id="mobile-joystick-thumb" class="mobile-joystick-thumb"></div>
+      </div>
+      <button id="mobile-jump" class="mobile-jump" type="button" aria-label="Jump"></button>
+    </div>
+
+    <section id="chat-panel" class="chat-panel" aria-label="Chat" hidden>
+      <div class="chat-history">
+        <div id="chat-messages" class="chat-messages" role="log" aria-live="polite"></div>
+      </div>
+      <form id="chat-form" class="chat-form" hidden>
+        <input id="chat-input" type="text" maxlength="180" autocomplete="off" aria-label="Chat message" placeholder="To chat click here or press &quot;/&quot; key">
+      </form>
+      <div id="quick-chat" class="quick-chat" aria-label="Quick Chat" hidden>
+        <button type="button" data-quick-chat="hello">Hello!</button>
+        <button type="button" data-quick-chat="thanks">Thanks!</button>
+        <button type="button" data-quick-chat="goodGame">Good game!</button>
+        <button type="button" data-quick-chat="help">Please help!</button>
+        <button type="button" data-quick-chat="follow">Follow me!</button>
+        <button type="button" data-quick-chat="yes">Yes!</button>
+        <button type="button" data-quick-chat="no">No!</button>
+      </div>
+    </section>
+
+    <aside id="player-list" class="player-list" aria-label="Players">
+      <div id="player-rows" class="player-rows"><div class="player-row">Guest</div></div>
+    </aside>
+    <div id="player-action-menu" class="player-action-menu" role="menu" aria-label="Player options" hidden></div>
+    <div id="game-friend-notifications" class="game-friend-notifications" aria-live="polite"></div>
+
+    <section id="backpack-panel" class="backpack-panel" hidden aria-label="Backpack">
+      <div class="backpack-inventory">
+        <div class="backpack-search">
+          <input id="backpack-search" type="text" placeholder="Search" aria-label="Search inventory" autocomplete="off">
+          <span class="backpack-search-placeholder" aria-hidden="true">Search</span>
+        </div>
+        <div id="backpack-extra" class="backpack-extra"></div>
+      </div>
+      <div id="backpack-slots" class="backpack-slots"></div>
+    </section>
+
+    <section id="menu-panel" class="menu-overlay" hidden aria-label="Game menu">
+      <div class="menu-window" role="dialog" aria-modal="true" aria-label="Game menu">
+        <div class="menu-tabs" role="tablist" aria-label="Menu sections">
+          <button class="menu-tab active" type="button" data-menu-tab="players"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAA2CAMAAABAzG8wAAAAwFBMVEUAAAD+/v4AAAAAAACzs7OIiIiWlpaenp6oqKjj4+Ps7Ow0NDR1dXVKSkpLS0scHBwnJyczMzNqamqLi4uSkpKjo6OlpaXFxcXw8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADVaNd7AAAAQHRSTlMG/i5BLHV6JSqWdC4NHyAJLAoMWFwccix5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1ppESAAAAKVJREFUeNrt1MsSwiAMQFEqEdPS99P//1KxLgzqggALnMlZJ5kO07lKlWJD5xboObt563NTsTUzOQBVBCAHMOYAkgN9zd+ve/oI1uyGZTfWe8XLSQd6TX8f0Jp1Qf34BI7PPyl1X4gcBgQmHOh+G5O09v+T1nlJW12mrsHc8GrzFim5iRmSpqRoogATHLyiHTClJu1eVtK65KSNCyNoZ9SWUZIm3h7iXRDKfEq/OwAAAABJRU5ErkJggg==" alt="">Players</button>
+          <button class="menu-tab" type="button" data-menu-tab="settings"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAwFBMVEUAAAD9/f0AAAAAAAD39/fp6enY2Ni2trbm5uYmJiapqanKysoZGRnJycnHx8fX19fV1dW3t7fa2tqnp6e3t7dmZmY7Ozvp6enx8fFeXl4pKSlLS0tYWFiJiYnIyMjW1tbs7Ozw8PAWFhZISEiDg4OXl5eYmJiZmZmpqammpqbHx8fv7+80NDQ3Nzc/Pz9FRUVpaWl/f3+Ojo6zs7Pt7e0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC7mbwDAAAAQHRSTlMF/C5H1NK3k65Qjq9Pb0t1kE3FVnJpL3OzaTBXWHYsNJd0JjQtU3qEMmqd4B1DYGAueEs2SQAAAAAAAAAAAAAA4rSEvgAAA4pJREFUeNrtl9l2ozAMQEFmXxIICc3apkmzNOne/v+3jSUvGEJomp55mTN64WBbF0mWZGNZ/7Lc3d/f33Dhj7tr9G8dW4tzewXgxjbk5gpA3wT0f2L6l/A4JduPR/IkFVH5usCVO0canKEi44LPTDrlfBvOHn2wv05d2wTYbromn5zeN/oq7PKpAdVQ7/vvVxIjIK6PddnQ0HejhAGwJHIvJOSk777TJ11/xLg6CmMjnxjxOz2cvF3/k/SPE5Zwgv/ClD4S2IvP9RM2ORLhsyNzRuh2mEh1HJeIJMSZUUdeUebYERMCSl8QQA5HdpVXTSkDmtxp0y3rYZ/n+weJQMiOlgRlKwCePYqe8hzSgKLiBKkeoiB6z9AOgJEG8NfCLOdCekKACZwD+Djti+l+PX36pytaAPhNN2zTFwSAEE1w2gD7Xl4QPqJZWRPxYj5fxFUNANAu+EXe25/rX3MElPTqjcTWjSi4TomA+Zkut1TjHkWQUsJL5N6zxJObzyc9tXJZA4zVcISxnuKrO6tqYYauj6f4EqmV4xogUAaEaMEHOWrWAoXnAy0IlQnBCWAQhqEogCEVhcxGelCGDEVZ8GWDdoAuIAIkZi0kAqAK6wQAEiB1CMCq3eZKEkAICYATgK7fod5PBaDdG+rqPgWIMnIDqlPYVMvlPCE3NJIGriipEwtIsFtBiSvcaTU/pYESVXK1ssUClR4AB32YCKFD5kA+GSlnAh51hr4hYCbq50nMPonKmiHgTef8Yw0A2ziOB9IHkGVrBz3ejR56wj+fQkweDPjiLdQBuDm02cEKXxLpk8NFWox5ASuCJVXHNQjqDCoo9XTGmjkOUKjzCpo9gQgTEV2S5GDqHxIxSgZMWvQFgTx3VtKliTbCm0iTV44oM2jrSSpyGeighFs/jv1tqF2GzO5oimIrval5HBkPGp0Kqx5bm2pW7bZlnCX6lKExkSFZK6DQ4U7Hy1wjpHq+HKd6c4r2ti5i4K2pIwabUiOsckPhT9eejEHXwWKr68Q4kx8qMtUyXbv7YJGExnnUPGN8OA9gUeM+hOONe1PEzgEs3X7twUImEQ7LZFoMbN2sz12SlA0eT51XzwR4rzytvO7vq4LYxX6o7yIZF31vCf14xzoBLZcZ7fjJxacLgRSoA4CBkZKXEGBhAhZwqb6BiVwt0Q9U6z2qcv3nfywG4Sr9ZjX+jmD9l78qfwDy1CkdAw/ZzQAAAABJRU5ErkJggg==" alt="">Settings</button>
+          <button class="menu-tab" type="button" data-menu-tab="report"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAABACAMAAABm4HQzAAAAwFBMVEUAAAD+/v4AAAAAAACampoTExPb29tsbGzs7OyFhYXq6urX19d6enrY2Nj09PTKysrHx8fi4uLn5+dVVVV1dXW0tLT19fU7Ozt4eHiKioqmpqahoaGpqanIyMgVFRUtLS08PDxCQkJCQkJQUFBfX190dHSbm5u2tra3t7ezs7PDw8PKysrT09MAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARFJVGAAAAQHRSTlMF/StEZE5OaYZvzqx3kdl4mEu5TklrsD2ERl16i0w7J0w9VDlzO1wcVaIepSkAAAAAAAAAAAAAAAAAAAAAAAAAtsmVkgAAATRJREFUeNrt1tluwjAQBVBnHCA4cVa2Upa2dAX+//vouKYK2E48gT5Uyn3Ec6Qb5Aww9o/yURTD9hTF8ULtZ4Ff0mGdrQPfzO7APr1ZVmdL/GQ1akwicGhnsIQ35hVnYoAaCz3YF8481hkoNuYcnOEcO6aVhUFTEt3RzuyX6PsgNjpqFroQTsxT7PhEZGxqdvxlbgWRfgxGYm/YUQyoTHXMgcoy28O3s3fzZnkweFb3eE5lkOPElMzGOFGS2Ua1nBC/Et0yI7NKtdxSGaiWD2S2Mlrq961pbQO84Iww34BYysgVKfNDcN3yh3lFdmNlNxZ3YmVlbK7FoD2WhbfgrbGtoEQfOLayPmOkZX6O5ZaQzAUj/U/w2Mp/wFjPenZ3NlE/J2QGoRDkm6xWPNBVV4aQ9bklJ5XzEbCS4luMAAAAAElFTkSuQmCC" alt="">Report</button>
+          <button class="menu-tab" type="button" data-menu-tab="help"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAwFBMVEUAAAD9/f0AAAAAAAD29vbm5ubo6Oi4uLiZmZnZ2dnIyMjJycnY2Njp6ekVFRVLS0ubm5u3t7fGxsYoKCg1NTWLi4vBwcE5OTlra2t4eHimpqbj4+Py8vI0NDRra2uHh4eZmZmzs7Pa2tpYWFiFhYWrq6uoqKikpKS4uLgTExNISEhaWlppaWl5eXmWlpbV1dXx8fFVVVVRUVEbGxstLS1ISEhqamp0dHR1dXXFxcXi4uIrKysAAAAAAAAAAAAAAADxImT7AAAAQHRSTlMF+y5C0sywlXi1iqhpj0pRgW9uTTVxTBtnbYdtrElONUpUT1pOOFJtNDsqYScsLD2RFjscHA4fGEU1WykAAAAAW981UAAAA0tJREFUeNrtl2l7ojAQx0M4AkUFihd4Va2tR1vt3e5+/++1JJNgLqo++26fnVcm8P85M5kkA0L/sr2v94tfo9GvxX79frn6eXEYew43b3xYPF8k/27X4hrS/j5bvj84Vjvsz5J/tp1Ga3+e1vdr5/24LJI8T4oy9utA+qf0LaEmQ1eyIRGM1s/6EZeHuatZHnLE6Aw96VAJloyOO+Qkgfvfk9RJIjF6J6Log/tDIX/JAjoRZC8CMYQwGjL5wPLvJ0I/P1biXBASRvAerABY/x3Xo2u5AK4RJ+ygHmz6OcQP/yXiqa3yGp5AHuamfsDiJS7I0Rb8jwiJIIotAoTL1iIYGIA7loAO18OC+AVdvsKvU0+fdtjwzp6BntC/MQd4MQ6ZC2+C0LNmYVs7wIYzCohFFcYUMEOcAC5sNQDLeSn0EFAKC+K6qeR0NVHCuqjGUrisATcsAlGEGmDJ0qjqu9Rlv9aj31Xuow3XT5jPX6gm0LHXVQC39JWrWl+91ettOO8FCrp+iPEVnbhVABmdCmUAFgvyBPUfSoCQTmRmDqdHABJytIKKUrybmllkTk2wWaAz0NMKPcInDGkCNrihwJ3SxTJg0wDAJgC2ZKjoqxgaAF1sdyBV9Qh3DQDOIIk64JFmIHJ1AEtipkzd06l7A8DKI8Wq3vY25oWkA1hFF5oe8UJSo/JYsemAL75D1FkcsFJWADA31QE48/173QE0ZZlR04KJWZ1svjsx9FD3RAMkji2G447QI3ASLbGYnZ03yEKwZjbSEws7LNBffp3Pu8h29oQGIPctB9WgOmrHz5bq9nNjacAFTw1iRefWagCezQEWbGRee090amVeoBG2AdhCOMGHcuF7XutVGn/A9k4sucU8CCd4VLbTTBkF4ngzdz5dMGhBvFVTA8GPN2JbXEZgV1BFaGhBWqCPXasebi0gOOO1+Xg9hmdxp0EPPvBGyhkvnpTlWHA5NACoEYDhHoTmeNSfVW3AYNZvHVvn1MXNACDsIrnFrkwaRrsf9Zzghr69U/ZD94ReEPI0MuVRmp/W14jOkihu+GTZOUsuDhHal0yKksSVkbKY1K3vOR8Mx+7YNX6e+ckit9hy233JVxM27PIPt79T/7cL7A+98ymmUngaQwAAAABJRU5ErkJggg==" alt="">Help</button>
+          <button class="menu-tab" type="button" data-menu-tab="record"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAA+CAMAAACsn+1dAAAAwFBMVEUAAAD+/v4AAAAAAAAZGRno6OiWlpbp6en5+fn39/eHh4fS0tKkpKTV1dUoKCjc3Nzr6+vy8vIkJCQ0NDRKSkp2dnaoqKi5ubnIyMjFxcXZ2dnh4eH09PQVFRUsLCw3NzdcXFxZWVlwcHB+fn6Pj4+mpqavr6+mpqaurq63t7e3t7fKysrFxcXPz8/c3Nzl5eXo6OgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACzwWWjAAAAQHRSTlMF/CxIL8tucrPOcZNqrxrPj4sjUQ0nXChNjXY4dwxbFwt7Roc+GjCHq1VkZrXFSVqsAAAAAAAAAAAAAAAAAAAAwZdQKgAAAfBJREFUeNrdltmSwiAQRZNGQ9Bk4r7v+67//3UT1GgItNBVU/PgfaRvn2oxwPW8r1GLCz/TCDONXhbBW4Ua99+qY4B6zsTV0o/I1WoYoJYziR8V4FMBvgpoyKV+kCqKDisMsDpEkfT0pbuhlEpyqcIYg1T4VstqaqpId+lPAZABwA6ADAA6wNL+QnwE2L64T4DA3v5ABAggcgVEGsArVVMtwO3cwEK6S/remPrHY2wnwbBW8HWvYXpERHjtenazp62s3wdc8LXNrasb5k9O2KVeMJv8+ZZDbGj97dAvKGyTANzXxEkD+AZRRjiaAEcC4GYC3Nz7QZgAAtwBvlH/BwAom/rLAM6A2ASICYDABAgIgKbhN5SbQNiErQ7YAuFfAKbtQsxIAGgman/SBAJAjjA55ftPE8oA9xEYW76GSJb3R8+jEth8d06S827OyP0Z4SVr/yxMNTS85Fm70j+U7pka0uRPvRhej0xK6SLdakybyqWe8QEyPCI96Z7qIavnukE9JGTtXQF7JGR1XAEdJGR1XJ/3DhKyAlcAllDifnXAOR8Nsc7hKC0Pqv0YAZDCdgGgXKNOAPWKfeYmStguJLI0+8Xlp8QAAwxE5okrhc/z8cUya1TN2cAYoz8jIO9CD441bGMuh36ryeneIl9u369fqDAU+682SYsAAAAASUVORK5CYII=" alt="">Record</button>
+        </div>
+        <div class="menu-pages">
+          <div class="menu-page" data-menu-page="players">
+            <div class="menu-row">✉ <span>Invite friends to play</span></div>
+            <div id="menu-player-rows"></div>
+          </div>
+          <div class="menu-page" data-menu-page="settings" hidden>
+            <div class="settings-row"><span>Shift Lock Switch</span><button class="settings-arrow" type="button" data-setting="shiftLockEnabled" data-delta="-1" aria-label="Turn shift lock switch off">❮</button><output id="shift-lock-value">Off</output><button class="settings-arrow" type="button" data-setting="shiftLockEnabled" data-delta="1" aria-label="Turn shift lock switch on">❯</button></div>
+            <div class="settings-row"><span>Camera Mode</span><button class="settings-arrow" type="button" data-setting="camera" data-delta="-1" aria-label="Previous camera mode">❮</button><output id="camera-mode-value">Default (Classic)</output><button class="settings-arrow" type="button" data-setting="camera" data-delta="1" aria-label="Next camera mode">❯</button></div>
+            <div class="settings-row"><span>Movement Mode</span><button class="settings-arrow" type="button" disabled aria-label="Movement mode unavailable">❮</button><output id="movement-mode-value">Default (Keyboard)</output><button class="settings-arrow" type="button" disabled aria-label="Movement mode unavailable">❯</button></div>
+            <div class="settings-row"><span>Mouse Sensitivity</span><button class="settings-arrow" type="button" data-setting="sensitivity" data-delta="-1" aria-label="Decrease mouse sensitivity">❮</button><div class="settings-scale" data-scale="sensitivity" role="group" aria-label="Mouse sensitivity"></div><button class="settings-arrow" type="button" data-setting="sensitivity" data-delta="1" aria-label="Increase mouse sensitivity">❯</button></div>
+            <div class="settings-row"><span>Volume</span><button class="settings-arrow" type="button" data-setting="volume" data-delta="-1" aria-label="Decrease volume">❮</button><div class="settings-scale" data-scale="volume" role="group" aria-label="Volume"></div><button class="settings-arrow" type="button" data-setting="volume" data-delta="1" aria-label="Increase volume">❯</button></div>
+            <div class="settings-row"><span>Fullscreen</span><button class="settings-arrow" type="button" data-setting="fullscreen" data-delta="-1" aria-label="Turn fullscreen off">❮</button><output id="fullscreen-value">Off</output><button class="settings-arrow" type="button" data-setting="fullscreen" data-delta="1" aria-label="Turn fullscreen on">❯</button></div>
+            <div class="settings-row"><span>Graphics Mode</span><button class="settings-arrow" type="button" data-setting="graphicsMode" data-delta="-1" aria-label="Previous graphics mode">❮</button><output id="graphics-mode-value">Automatic</output><button class="settings-arrow" type="button" data-setting="graphicsMode" data-delta="1" aria-label="Next graphics mode">❯</button></div>
+            <div class="settings-row" id="graphics-quality-row"><span>Graphics Quality</span><button class="settings-arrow" type="button" data-setting="graphicsQuality" data-delta="-1" aria-label="Decrease graphics quality">❮</button><div class="settings-scale" data-scale="graphicsQuality" role="group" aria-label="Graphics quality"></div><button class="settings-arrow" type="button" data-setting="graphicsQuality" data-delta="1" aria-label="Increase graphics quality">❯</button></div>
+          </div>
+          <div class="menu-page" data-menu-page="report" hidden>
+            <div class="menu-row">Report Abuse</div>
+          </div>
+          <div class="menu-page help-page" data-menu-page="help" hidden>
+            <div class="help-columns desktop-help">
+              <div class="help-column">
+                <section class="help-group" aria-labelledby="movement-heading">
+                  <h2 id="movement-heading">Character Movement</h2>
+                  <div class="help-row"><strong>Move Forward</strong><span>W/Up Arrow</span></div>
+                  <div class="help-row"><strong>Move Backward</strong><span>S/Down Arrow</span></div>
+                  <div class="help-row"><strong>Move Left</strong><span>A/Left Arrow</span></div>
+                  <div class="help-row"><strong>Move Right</strong><span>D/Right Arrow</span></div>
+                  <div class="help-row"><strong>Jump</strong><span>Space</span></div>
+                </section>
+                <section class="help-group" aria-labelledby="camera-heading">
+                  <h2 id="camera-heading">Camera Movement</h2>
+                  <div class="help-row"><strong>Rotate</strong><span>Right Mouse Button</span></div>
+                  <div class="help-row"><strong>Shift Lock</strong><span>Shift (enable in Settings)</span></div>
+                  <div class="help-row"><strong>Zoom In/Out</strong><span>Mouse Wheel</span></div>
+                  <div class="help-row"><strong>Zoom In</strong><span>I</span></div>
+                  <div class="help-row"><strong>Zoom Out</strong><span>O</span></div>
+                </section>
+              </div>
+              <div class="help-column">
+                <section class="help-group" aria-labelledby="accessories-heading">
+                  <h2 id="accessories-heading">Accessories</h2>
+                  <div class="help-row"><strong>Equip Tools</strong><span>1,2,3...</span></div>
+                  <div class="help-row"><strong>Unequip Tools</strong><span>1,2,3...</span></div>
+                  <div class="help-row"><strong>Drop Tool</strong><span>Backspace</span></div>
+                  <div class="help-row"><strong>Use Tool</strong><span>Left Mouse Button</span></div>
+                  <div class="help-row"><strong>Drop Hats</strong><span>+</span></div>
+                </section>
+                <section class="help-group" aria-labelledby="menu-items-heading">
+                  <h2 id="menu-items-heading">Menu Items</h2>
+                  <div class="help-row"><strong>ROBLOX Menu</strong><span>ESC</span></div>
+                  <div class="help-row"><strong>Backpack</strong><span>~</span></div>
+                  <div class="help-row"><strong>Playerlist</strong><span>TAB</span></div>
+                  <div class="help-row"><strong>Chat</strong><span>/ or Enter</span></div>
+                </section>
+              </div>
+              <div class="help-column">
+                <section class="help-group" aria-labelledby="misc-heading">
+                  <h2 id="misc-heading">Misc</h2>
+                  <div class="help-row"><strong>Screenshot</strong><span>Print Screen</span></div>
+                  <div class="help-row"><strong>Record Video</strong><span>F12</span></div>
+                  <div class="help-row"><strong>Dev Console</strong><span>F8</span></div>
+                  <div class="help-row"><strong>Fullscreen</strong><span>F11</span></div>
+                </section>
+              </div>
+            </div>
+            <div class="help-mobile mobile-help">
+              <section class="help-group" aria-labelledby="touch-controls-heading">
+                <h2 id="touch-controls-heading">Touch Controls</h2>
+                <div class="help-row"><strong>Jump</strong><span>Tap Jump</span></div>
+                <div class="help-row"><strong>Rotate Camera</strong><span>Drag screen</span></div>
+                <div class="help-row"><strong>Zoom In/Out</strong><span>Pinch screen</span></div>
+              </section>
+              <section class="help-group" aria-labelledby="touch-menu-heading">
+                <h2 id="touch-menu-heading">Menu Items</h2>
+                <div class="help-row"><strong>Game Menu</strong><span>Tap menu icon</span></div>
+                <div class="help-row"><strong>Backpack</strong><span>Tap backpack icon</span></div>
+                <div class="help-row"><strong>Chat</strong><span>Tap chat icon</span></div>
+              </section>
+            </div>
+          </div>
+          <div class="menu-page" data-menu-page="record" hidden>
+            <button id="record-video-button" class="menu-row record-video-button" type="button">Record Video</button>
+            <p id="record-video-error" class="record-video-error" role="status" aria-live="polite" hidden></p>
+          </div>
+        </div>
+        <div class="menu-actions">
+          <button id="reset-button" type="button"><kbd>R</kbd>Reset Character</button>
+          <button id="leave-button" type="button"><kbd>L</kbd>Leave Game</button>
+          <button id="resume-button" type="button"><kbd>ESC</kbd>Resume Game</button>
+        </div>
+      </div>
+      <div id="menu-confirm" class="menu-confirm" role="alertdialog" aria-modal="true" aria-labelledby="menu-confirm-title" hidden>
+        <h2 id="menu-confirm-title"></h2>
+        <div class="menu-confirm-actions">
+          <button id="menu-confirm-yes" class="menu-confirm-primary" type="button"></button>
+          <button id="menu-confirm-no" class="menu-confirm-secondary" type="button"></button>
+        </div>
+      </div>
+    </section>
+    <div id="video-recorded-notification" class="video-recorded-notification" aria-live="polite" aria-hidden="true">
+      <div class="video-recorded-copy"><strong>Video Recorded</strong><span>Check out your videos folder to see it.</span></div>
+      <button id="video-recorded-hooray" type="button">Hooray</button>
+    </div>
+  </main>
+  <div id="game-loading-screen" class="game-loading-screen" role="status" aria-live="polite">
+    <div class="game-loading-copy">
+      <h1 id="loading-game-title">Welcome to Baseplate</h1>
+      <p id="loading-publisher">By ...</p>
+    </div>
+    <div class="game-loading-indicator">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAwFBMVEUWLDQpcpwnb5gun98bKjMmcZsmpOUunuAZMVQbKC8kU2whT2kh2v8gR10eNkUfPEwmb5gphbguoeFVqv8qjL0dN0UAAP8rhrspg7QhSFx///8AAAAytf4ZGRkbKC8qg7YeN0YxtP4xtf4oeacwqe4xtP4lZ4wxtP4ys/0tmNQYGBgYGBgdMTwjV3Qwtv8bGxsZGRgncZsYGRkxtP8YGBggRFkZGRkhTGQrjMMzqv0aHiAbJy0bJy4bKzMAVVUmapTjDwcBAAAAQHRSTlMSH2GfW6waVBm2Fl4H22HnzcLOAxa1AWOouAIA+/39/fyzLf39S/7Kcv0uS/77Eg+z/nOUzf6V/v8N/MgplQMuqwjPFgAAAsZJREFUeNqll9maojAQhQOI4O44vc1EGYFGEBQQEMd2e/+36kDCpoCQPnLlR/2kTgVSBWCFjopm+LKsz3pu6FmmU3UfKP3X1nx9TiQtIgWh5TQFDBV/nukTAyKFZiOAJs/n5YDFwrWeApRi+B0AIcxawNGYz+sBi4XnVAMKj9d9Q1MU+3g2LS8MKheRB2h6Fm0odv42x/QyRmCVA7Q0XNaOJXZbbpZGGcDIwt8qNo0VPBLAw/ONIayU4yUE6x6QxOsKrJUZ3BEIQCH+yTZ8IjNxwswDbLlpPEqDEFwnByAGykMImxO8DKCQ/G3YSE6QSyIC/CYJKLChTJJEAiAVMGBjeVklQLoAudscQJJwMYA4oMEWslIXEMBvUYFUuBJhBDhSLCBdgoMA2EL92A4AAmIjIBkYsKU8kgPo6u32QHEvBA5QWm3CnHAOJsAW+K3jYYhNAAadBYkJHvBpipgVMgQynYeJi+4PAV89gKvYvgjQQeFf0ukHABQuIQB1CkCK1KMHnAmAuoydGHCh30gY0KHfyhcCoH2ZwCkGnKlfZ+zhCVB/UIiH2Sdt2DaDjSRtpA71R7WziQEg91n/2yb+2ltukC7UB8t4GQNA/mhr44I4WW7QrwdoD1e0gEgd2uNdxPGvV8oGQ5xMYgB4bHEaEcTRPo4fUzZZ/T/7PSJMXsVCm5d0qU996I8OCIAWIdI1moPR9nBAiNG4utWtaXX6gy1SRBjUNNu6cK2IZ6er1TZGDMra/Wxa4QSm5Oksv4oUAQblA4eQzTkzoVtgMDf09N0KKx9fHHm6pJqfSOsZ9/7O3Bh0sSw/VdVdEs/3q4euFy5HWK///4ukquhC8Vgrtl879nW5PAATIkasnbrjb88GT1HgMKEEoPLsW4PRFwjc/QowhGeuTYfvrsDN1uvUBaQpzzItpvfIzxeB4z5+IfEfLMswVfd9A3BjxhRxMdipAAAAAElFTkSuQmCC" alt="" aria-hidden="true">
+      <span id="loading-indicator-text">Loading</span>
+    </div>
+    <button id="loading-retry" class="loading-retry" type="button" hidden>Retry</button>
+  </div>
+  <script type="module" src="./loading.js"></script>
+  <script type="application/x-project-module" data-src="./release-watch.js"></script>
+  <script type="application/x-project-module" data-src="./ui.js?hud=era-2020-beta-1"></script>
+  <script type="application/x-project-module" data-src="./app.js?game-admin-bans-1"></script>
+  <script type="module" src="./page-start.js"></script>
+  <script type="module" src="./user-ads.js"></script>
+</body>
+</html>

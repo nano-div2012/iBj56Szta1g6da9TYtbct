@@ -1,0 +1,1 @@
+var HOLD_ARM_ROTATION=[-1.45,0,-.12];export{HOLD_ARM_ROTATION};
